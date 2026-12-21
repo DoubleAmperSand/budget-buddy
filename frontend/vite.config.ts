@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'Budget Manager',
-        short_name: 'Budget',
+        name: 'Budget Buddy',
+        short_name: 'Budget Buddy',
         description: 'Family finance hub — budgets, transactions, and insights',
         theme_color: '#ffffff',
         background_color: '#fafafa',

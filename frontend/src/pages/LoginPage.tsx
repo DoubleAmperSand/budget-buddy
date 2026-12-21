@@ -67,7 +67,7 @@ export function LoginPage() {
           <div className="w-14 h-14 rounded-2xl bg-primary flex items-center justify-center shadow-md mb-4">
             <DollarSign className="w-7 h-7 text-white" />
           </div>
-          <h1 className="text-xl font-semibold text-foreground">Budget Manager</h1>
+          <h1 className="text-xl font-semibold text-foreground">Budget Buddy</h1>
           <p className="text-sm text-muted-foreground mt-1">Family Finance Hub</p>
         </div>
 

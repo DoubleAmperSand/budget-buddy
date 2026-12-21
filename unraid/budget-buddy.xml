@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!--
-  Unraid Docker template for Budget Manager.
+  Unraid Docker template for Budget Buddy.
   Install: copy this file to /boot/config/plugins/dockerMan/templates-user/my-budget-buddy.xml
   on the Unraid server, then Docker tab → Add Container → Template: budget-buddy.
   See DEPLOY.md for the full walkthrough.

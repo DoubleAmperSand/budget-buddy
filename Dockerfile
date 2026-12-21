@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 #
-# Budget Manager — single image: Express API + built React frontend.
+# Budget Buddy — single image: Express API + built React frontend.
 # Built and pushed by .github/workflows/docker.yml on every push to main.
 #
 # Layout inside the image mirrors the repo so the server's own path logic

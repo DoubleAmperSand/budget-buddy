@@ -1,5 +1,5 @@
 {
-  "name": "budget-app-backend",
+  "name": "budget-buddy-backend",
   "version": "1.0.0",
   "description": "Budget management app backend",
   "main": "dist/index.js",

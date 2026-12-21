@@ -1,5 +1,5 @@
 #!/bin/sh
-# Budget Manager container entrypoint.
+# Budget Buddy container entrypoint.
 #   1. Make /data writable by PUID:PGID (Unraid convention: 99:100 = nobody:users)
 #   2. Back up the database, then bring its schema up to date
 #   3. Drop root and start the server
@@ -21,7 +21,7 @@ as_app() {
   fi
 }
 
-echo "Budget Manager ${APP_VERSION:-dev} starting"
+echo "Budget Buddy ${APP_VERSION:-dev} starting"
 
 mkdir -p "$DATA_DIR/backups"
 if [ "$(id -u)" = "0" ]; then

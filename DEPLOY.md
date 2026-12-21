@@ -122,7 +122,7 @@ passkey under Settings → Security.
    To skip this step, the *Auto Update Applications* plugin (Community Apps) can apply updates on a schedule.
 
 The container log's first line shows which commit is running:
-`Budget Manager 32ea76b starting`.
+`Budget Buddy 32ea76b starting`.
 
 ## Rolling back
 

@@ -18,7 +18,7 @@ import { createHmac } from 'crypto'
 const prisma = new PrismaClient()
 export const passkeysRouter = Router()
 
-const RP_NAME = 'Budget Manager'
+const RP_NAME = 'Budget Buddy'
 const RP_ID = process.env.RP_ID || 'localhost'
 const ORIGIN = process.env.FRONTEND_URL || `https://${RP_ID}`
 

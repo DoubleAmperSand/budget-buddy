@@ -1,4 +1,4 @@
-# Build the Budget Manager image and publish it to GitHub Container Registry.
+# Build the Budget Buddy image and publish it to GitHub Container Registry.
 #
 #   push to main      -> ghcr.io/<owner>/budget-buddy:latest  + :sha-<short>
 #   push tag v1.2.3   -> :1.2.3  :1.2  (and :latest is left alone)

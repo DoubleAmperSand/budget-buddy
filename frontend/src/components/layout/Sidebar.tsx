@@ -25,7 +25,7 @@ export function Sidebar() {
             <DollarSign className="w-5 h-5 text-white" />
           </div>
           <div>
-            <p className="font-semibold text-foreground text-sm leading-none">Budget Manager</p>
+            <p className="font-semibold text-foreground text-sm leading-none">Budget Buddy</p>
             <p className="text-xs text-muted-foreground mt-0.5 truncate max-w-[10rem]">{onboarding?.householdName || 'Family Finance Hub'}</p>
           </div>
         </div>
