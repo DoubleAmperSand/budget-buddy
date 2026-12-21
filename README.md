@@ -1,4 +1,4 @@
-# Budget Manager
+# Budget Buddy
 
 A self-hosted household budget app: plan a budget per bank account, pull in
 transactions (NZ banks via Akahu, or statement files), and reconcile them against the plan.
