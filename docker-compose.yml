@@ -1,0 +1,21 @@
+# Run the published image with Docker Compose (alternative to the Unraid template).
+# Put secrets in a .env file next to this one (it's gitignored) — see DEPLOY.md.
+services:
+  budget-buddy:
+    image: ghcr.io/doubleampersand/budget-buddy:latest
+    container_name: budget-buddy
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/data
+    environment:
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?set BETTER_AUTH_SECRET in .env}
+      BETTER_AUTH_URL: ${APP_URL:-http://localhost:3000}
+      FRONTEND_URL: ${APP_URL:-http://localhost:3000}
+      RP_ID: ${RP_ID:-}
+      BRANDFETCH_API_KEY: ${BRANDFETCH_API_KEY:-}
+      BRANDFETCH_CLIENT_ID: ${BRANDFETCH_CLIENT_ID:-}
+      PUID: ${PUID:-99}
+      PGID: ${PGID:-100}
+      TZ: Pacific/Auckland

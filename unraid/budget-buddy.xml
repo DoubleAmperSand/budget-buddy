@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<!--
+  Unraid Docker template for Budget Manager.
+  Install: copy this file to /boot/config/plugins/dockerMan/templates-user/my-budget-buddy.xml
+  on the Unraid server, then Docker tab → Add Container → Template: budget-buddy.
+  See DEPLOY.md for the full walkthrough.
+-->
+<Container version="2">
+  <Name>budget-buddy</Name>
+  <Repository>ghcr.io/doubleampersand/budget-buddy:latest</Repository>
+  <Registry>https://github.com/DoubleAmperSand/budget-buddy/pkgs/container/budget-buddy</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Project>https://github.com/DoubleAmperSand/budget-buddy</Project>
+  <Overview>Self-hosted household budget: plan per account, Akahu (NZ) bank sync or statement import, reconciliation and insights. On first start the container log shows a setup code; open the web UI, enter it and the setup wizard does the rest.</Overview>
+  <Category>Productivity: Tools:</Category>
+  <WebUI>http://[IP]:[PORT:3000]/</WebUI>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+
+  <Config Name="Web UI port" Target="3000" Default="3000" Mode="tcp" Description="Port the app is served on." Type="Port" Display="always" Required="true" Mask="false">3000</Config>
+
+  <Config Name="Data" Target="/data" Default="/mnt/user/appdata/budget-buddy" Mode="rw" Description="SQLite database and automatic pre-update backups. Back this folder up." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/budget-buddy</Config>
+
+  <Config Name="BETTER_AUTH_SECRET" Target="BETTER_AUTH_SECRET" Default="" Mode="" Description="Signs login sessions and encrypts 2FA secrets. Generate once with: openssl rand -hex 32 and keep it — changing it signs everyone out and breaks any 2FA set up under the old value." Type="Variable" Display="always" Required="true" Mask="true"></Config>
+
+  <Config Name="App URL" Target="BETTER_AUTH_URL" Default="http://192.168.1.10:3000" Mode="" Description="The exact URL you open the app at (scheme, host, port). Sign-in is rejected from any other URL." Type="Variable" Display="always" Required="true" Mask="false">http://192.168.1.10:3000</Config>
+
+  <Config Name="Frontend URL" Target="FRONTEND_URL" Default="http://192.168.1.10:3000" Mode="" Description="Same as App URL." Type="Variable" Display="always" Required="true" Mask="false">http://192.168.1.10:3000</Config>
+
+  <Config Name="Passkey domain (RP_ID)" Target="RP_ID" Default="" Mode="" Description="Hostname only, e.g. budget.example.com. Passkeys and installing as a phone app need HTTPS on a real domain (reverse proxy / tunnel); leave blank for plain LAN http." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+
+  <Config Name="Brandfetch API key" Target="BRANDFETCH_API_KEY" Default="" Mode="" Description="Optional — merchant logos." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+
+  <Config Name="Brandfetch client ID" Target="BRANDFETCH_CLIENT_ID" Default="" Mode="" Description="Optional — merchant logos." Type="Variable" Display="advanced" Required="false" Mask="true"></Config>
+
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="User the app runs as (Unraid default nobody=99)." Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="Group the app runs as (Unraid default users=100)." Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+
+  <Config Name="TZ" Target="TZ" Default="Pacific/Auckland" Mode="" Description="Time zone for logs." Type="Variable" Display="advanced" Required="false" Mask="false">Pacific/Auckland</Config>
+</Container>

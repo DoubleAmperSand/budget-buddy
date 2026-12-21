@@ -1,0 +1,16 @@
+# Keep the build context small and free of secrets / personal data
+**/node_modules
+**/dist
+**/dev-dist
+**/.vite
+.git
+.github
+**/.env
+**/.env.*
+!**/.env.example
+**/*.db
+**/*.db-*
+**/*.sqlite*
+**/*.log
+unraid
+docker-compose.yml

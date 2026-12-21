@@ -1,0 +1,281 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model BudgetYear {
+  id         Int              @id @default(autoincrement())
+  year       Int              @unique
+  createdAt  DateTime         @default(now())
+  categories BudgetCategory[]
+}
+
+model BudgetCategory {
+  id              Int              @id @default(autoincrement())
+  name            String
+  account         String           // BankAccount id from the BANK_ACCOUNTS setting, e.g. "income", "bills"
+  displayOrder    Int              @default(0)
+  comment         String?
+  isActive        Boolean          @default(true)
+  yearId          Int
+  year            BudgetYear       @relation(fields: [yearId], references: [id], onDelete: Cascade)
+  entries         BudgetEntry[]
+  reconciliations TransactionReconciliation[]
+
+  @@unique([yearId, account, name])
+}
+
+model BudgetEntry {
+  id         Int            @id @default(autoincrement())
+  categoryId Int
+  category   BudgetCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  month      Int            // 1-12
+  amount     Float?
+
+  @@unique([categoryId, month])
+}
+
+model TransactionImport {
+  id           Int           @id @default(autoincrement())
+  filename     String
+  account      String        // BankAccount id, e.g. "everyday", "credit_card"
+  fileFormat   String        // "ofx", "excel"
+  importedAt   DateTime      @default(now())
+  transactions Transaction[]
+}
+
+model Transaction {
+  id             Int                        @id @default(autoincrement())
+  date           DateTime
+  amount         Float
+  description    String
+  reference      String?
+  memo           String?
+  account        String                     // BankAccount id, e.g. "everyday", "credit_card"
+  importId       Int
+  externalId     String?                    @unique // Akahu trans_xxx — used for deduplication
+  pending        Boolean                    @default(false) // Akahu pending (unsettled) transaction — mirror of /transactions/pending
+  logoUrl        String?                             // merchant logo URL (from Akahu enrichment)
+  import         TransactionImport          @relation(fields: [importId], references: [id], onDelete: Cascade)
+  reconciliation TransactionReconciliation?
+  createdAt      DateTime                   @default(now())
+}
+
+model TransactionReconciliation {
+  id              Int             @id @default(autoincrement())
+  transactionId   Int             @unique
+  transaction     Transaction     @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  categoryId      Int?
+  category        BudgetCategory? @relation(fields: [categoryId], references: [id])
+  status          String          // "matched" | "unmatched" | "ignored" | "transfer"
+  notes           String?
+  transferPairId  Int?            // ID of the paired TransactionReconciliation record (transfers only)
+  matchedAt       DateTime        @default(now())
+}
+
+model CategoryRule {
+  id           Int      @id @default(autoincrement())
+  pattern      String   // text to match in transaction description
+  patternType  String   @default("contains") // "contains", "startsWith", "regex"
+  amountMin    Float?   // optional: transaction abs(amount) must be >= this
+  amountMax    Float?   // optional: transaction abs(amount) must be <= this
+  categoryName String
+  account      String
+  isActive     Boolean  @default(true)
+  priority     Int      @default(0) // higher = matched first; amount-constrained rules get auto-priority boost
+  createdAt    DateTime @default(now())
+}
+
+// Generic key-value store for app settings (credentials, preferences, etc.)
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model AkahuAccount {
+  id               String    @id       // Akahu account ID — "acc_xxxxxxxx"
+  name             String              // account name at the bank
+  bankName         String              // bank / connection name
+  formattedAccount String?             // NZ bank number "00-0000-0000000-00"
+  type             String?             // CHECKING | SAVINGS | CREDITCARD | …
+  budgetAccount    String?             // BankAccount id it syncs into — null = don't sync
+  logoUrl          String?             // bank/connection logo from Akahu
+  balance          Float?              // current balance/value — updated for non-transaction accounts (KiwiSaver, investments)
+  balanceUpdatedAt DateTime?           // when balance was last fetched
+  lastSyncedAt     DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+}
+
+// ─── Better Auth models ───────────────────────────────────────────────────────
+model user {
+  id                 String      @id
+  name               String
+  email              String      @unique
+  emailVerified      Boolean
+  image              String?
+  createdAt          DateTime
+  updatedAt          DateTime
+  twoFactorEnabled   Boolean?
+  sessions           session[]
+  accounts           account[]
+  twoFactors         twoFactor[]
+  passkeys           Passkey[]
+}
+
+model session {
+  id        String   @id
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime
+  updatedAt DateTime
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      user     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  user      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime
+  updatedAt             DateTime
+}
+
+model verification {
+  id         String    @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime?
+  updatedAt  DateTime?
+}
+
+model twoFactor {
+  id                   String   @id
+  secret               String
+  backupCodes          String
+  userId               String
+  verified             Boolean? @default(false)
+  failedVerificationCount Int?  @default(0)
+  lockedUntil          DateTime?
+  user                 user     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Passkeys (WebAuthn credentials) ─────────────────────────────────────────
+model Passkey {
+  id           String    @id @default(cuid())
+  userId       String
+  credentialId String    @unique  // base64url-encoded credential ID from authenticator
+  publicKey    Bytes               // COSE-encoded public key
+  counter      BigInt    @default(0)
+  deviceType   String              // "singleDevice" | "multiDevice"
+  backedUp     Boolean   @default(false)
+  transports   String?             // JSON-encoded array of transports
+  name         String?             // user-given friendly name
+  createdAt    DateTime  @default(now())
+  lastUsedAt   DateTime?
+  user         user      @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─── Goals ───────────────────────────────────────────────────────────────────
+model Goal {
+  id                  Int       @id @default(autoincrement())
+  name                String
+  targetAmount        Float
+  currentAmount       Float     @default(0)
+  targetDate          DateTime?
+  icon                String?
+  color               String?
+  status              String    @default("active") // active | paused | completed | archived
+  trackingType        String    @default("manual")  // manual | account
+  linkedAccount       String?   // links to AkahuAccount.budgetAccount key
+  notes               String?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+}
+
+// ─── Assets (Net Worth) ───────────────────────────────────────────────────────
+model Asset {
+  id            Int      @id @default(autoincrement())
+  name          String
+  assetType     String   @default("other") // property | vehicle | stock | crypto | investment | other
+  currentValue  Float    @default(0)
+  currency      String   @default("NZD")
+  growthRate    Float?   // annual % growth rate for projection
+  notes         String?
+  isLiability   Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+// ─── Payees ───────────────────────────────────────────────────────────────────
+model Payee {
+  id           Int      @id @default(autoincrement())
+  name         String   @unique
+  pattern      String   // match pattern for auto-linking
+  patternType  String   @default("contains")
+  categoryName String?  // default category
+  account      String?  // scoped to a bank account
+  domain       String?  // for logo lookup
+  notes        String?
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// ─── Recurring Transactions ───────────────────────────────────────────────────
+model RecurringTransaction {
+  id           Int       @id @default(autoincrement())
+  name         String
+  amount       Float
+  transType    String    @default("debit")   // debit | credit
+  frequency    String    @default("monthly") // weekly | biweekly | monthly | quarterly | semiannual | yearly
+  dayOfMonth   Int?      // for month-based frequencies
+  startDate    DateTime
+  endDate      DateTime?
+  account      String?
+  categoryName String?
+  isActive     Boolean   @default(true)
+  autoGenerate Boolean   @default(false)
+  weekendAdjust String?  // none | previous_friday | next_monday
+  notes        String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Subscription {
+  id            Int      @id @default(autoincrement())
+  name          String
+  provider      String?
+  domain        String?  // used for Clearbit logo lookup
+  plan          String?
+  amount        Float
+  billingCycle  String   @default("monthly") // "monthly" | "annual"
+  billingDay    Int?     // day of month billing occurs (1-31)
+  billingMonth  Int?     // month of year for annual subscriptions (1-12)
+  account       String?  // which bank account ("bills", "credit_card", etc.)
+  categoryName  String?  // linked budget category name
+  url           String?  // subscription website
+  isActive      Boolean  @default(true)
+  notes         String?
+  color         String?  // optional hex accent colour for the card
+  autoDetected  Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}

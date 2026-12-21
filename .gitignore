@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Environment — never commit real credentials
+.env
+.env.local
+.env.*.local
+
+# Database — contains personal financial data
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Build outputs
+dist/
+# vite-plugin-pwa dev-mode service worker output + vite cache
+dev-dist/
+.vite/
+build/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Prisma generated (rebuilt on install)
+backend/prisma/migrations/*/migration_lock.toml
+
+# Temp scripts
+*.tmp.ts
+cleanup-*.ts
+verify*.ts
+audit*.ts
+ranges*.ts
