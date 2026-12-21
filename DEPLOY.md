@@ -90,6 +90,13 @@ Fill in:
 and history all come with it, and the wizard is skipped. If the old copy keeps running,
 turn off its daily sync (Settings → Import → Akahu), or both will import from the bank.
 
+## Installing on Mesa
+
+`mesa-template.yaml` in the repo root is a Mesa app template with the same settings
+as the Unraid template. Add it to Mesa, install **Budget Buddy**, fill in the Auth secret and
+the App/Frontend URL, then follow "First start" above. It's a single container,
+so there's no database to install first.
+
 ## HTTPS: passkeys and "Add to Home Screen"
 
 Browsers only allow **passkeys** and **installing the app on your phone** over

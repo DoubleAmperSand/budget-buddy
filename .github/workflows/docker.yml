@@ -17,6 +17,7 @@ on:
     paths-ignore:
       - '**.md'
       - 'unraid/**'
+      - 'mesa-template.yaml'
   pull_request:
     branches: [main]
   workflow_dispatch:
